@@ -853,6 +853,7 @@
         <div id="members" class="tab-content">
             <div class="action-buttons">
                 <button class="btn btn-primary" onclick="openMemberModal()">➕ 添加家庭成员</button>
+                <button class="btn btn-danger" onclick="resetToDefaultData()">🔄 重置为默认数据</button>
             </div>
 
             <div class="dashboard" id="members-list">
@@ -1302,8 +1303,206 @@
                 { id: 4, memberId: 3, taskName: '未按时完成', points: -3, type: 'penalty', date: formatDate(today) }
             ];
 
-            // 加载到本地存储
-            loadFromLocalStorage();
+            const defaultMembers = JSON.parse(JSON.stringify(familyMembers));
+            const defaultTasks = JSON.parse(JSON.stringify(tasks));
+            const defaultHistory = JSON.parse(JSON.stringify(pointsHistory));
+
+            const savedMembers = localStorage.getItem('familyMembers');
+            const savedTasks = localStorage.getItem('tasks');
+
+            if (savedMembers && savedTasks) {
+                loadFromLocalStorage();
+            } else {
+                saveToLocalStorage();
+            }
+        }
+
+        function resetToDefaultData() {
+            if (!confirm('确定要重置所有数据为默认值吗？当前所有数据将被清除！')) {
+                return;
+            }
+
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const nextWeek = new Date(today);
+            nextWeek.setDate(nextWeek.getDate() + 7);
+
+            familyMembers = [
+                {
+                    id: 1,
+                    name: '爸爸',
+                    role: 'parent',
+                    age: 40,
+                    availability: 15,
+                    skills: ['维修', '购物', '重体力'],
+                    preferences: ['购物', '维修'],
+                    avatarIcon: '爸',
+                    points: 150,
+                    tasksCompleted: 12,
+                    status: 'active'
+                },
+                {
+                    id: 2,
+                    name: '妈妈',
+                    role: 'parent',
+                    age: 38,
+                    availability: 20,
+                    skills: ['做饭', '清洁', '洗衣'],
+                    preferences: ['做饭', '洗衣'],
+                    avatarIcon: '妈',
+                    points: 180,
+                    tasksCompleted: 15,
+                    status: 'active'
+                },
+                {
+                    id: 3,
+                    name: '小明',
+                    role: 'child',
+                    age: 15,
+                    availability: 8,
+                    skills: ['扫地', '倒垃圾', '整理'],
+                    preferences: ['倒垃圾'],
+                    avatarIcon: '明',
+                    points: 80,
+                    tasksCompleted: 8,
+                    status: 'active'
+                },
+                {
+                    id: 4,
+                    name: '小红',
+                    role: 'child',
+                    age: 12,
+                    availability: 6,
+                    skills: ['擦桌子', '洗碗', '整理房间'],
+                    preferences: ['洗碗'],
+                    avatarIcon: '红',
+                    points: 60,
+                    tasksCompleted: 6,
+                    status: 'active'
+                }
+            ];
+
+            tasks = [
+                {
+                    id: 1,
+                    name: '打扫客厅',
+                    points: 15,
+                    priority: 'high',
+                    category: 'cleaning',
+                    assignee: 2,
+                    status: 'in-progress',
+                    deadline: formatDate(tomorrow),
+                    description: '包括扫地、拖地、擦桌子、整理沙发',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 2,
+                    name: '做晚饭',
+                    points: 20,
+                    priority: 'high',
+                    category: 'cooking',
+                    assignee: 2,
+                    status: 'in-progress',
+                    deadline: formatDate(today),
+                    description: '准备三菜一汤',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 3,
+                    name: '倒垃圾',
+                    points: 5,
+                    priority: 'medium',
+                    category: 'cleaning',
+                    assignee: 3,
+                    status: 'in-progress',
+                    deadline: formatDate(today),
+                    description: '将厨房和客厅的垃圾倒掉',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 4,
+                    name: '洗碗',
+                    points: 8,
+                    priority: 'medium',
+                    category: 'cleaning',
+                    assignee: 4,
+                    status: 'unassigned',
+                    deadline: formatDate(tomorrow),
+                    description: '晚饭后洗碗并擦干',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 5,
+                    name: '买菜',
+                    points: 12,
+                    priority: 'high',
+                    category: 'shopping',
+                    assignee: 1,
+                    status: 'completed',
+                    deadline: formatDate(today),
+                    description: '购买本周所需蔬菜和肉类',
+                    createdAt: formatDate(today),
+                    completedAt: formatDate(today),
+                    photoEvidence: '已拍照确认'
+                },
+                {
+                    id: 6,
+                    name: '洗衣服',
+                    points: 10,
+                    priority: 'medium',
+                    category: 'laundry',
+                    assignee: 2,
+                    status: 'completed',
+                    deadline: formatDate(today),
+                    description: '清洗全家人的衣服并晾晒',
+                    createdAt: formatDate(today),
+                    completedAt: formatDate(today),
+                    photoEvidence: '已拍照确认'
+                },
+                {
+                    id: 7,
+                    name: '整理房间',
+                    points: 8,
+                    priority: 'low',
+                    category: 'cleaning',
+                    assignee: null,
+                    status: 'unassigned',
+                    deadline: formatDate(nextWeek),
+                    description: '整理各自的卧室',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 8,
+                    name: '修理水龙头',
+                    points: 15,
+                    priority: 'high',
+                    category: 'maintenance',
+                    assignee: 1,
+                    status: 'unassigned',
+                    deadline: formatDate(nextWeek),
+                    description: '厨房水龙头漏水需要修理',
+                    createdAt: formatDate(today)
+                }
+            ];
+
+            pointsHistory = [
+                { id: 1, memberId: 1, taskId: 5, taskName: '买菜', points: 12, type: 'earn', date: formatDate(today) },
+                { id: 2, memberId: 2, taskId: 6, taskName: '洗衣服', points: 10, type: 'earn', date: formatDate(today) },
+                { id: 3, memberId: 2, taskName: '额外奖励', points: 5, type: 'bonus', date: formatDate(today) },
+                { id: 4, memberId: 3, taskName: '未按时完成', points: -3, type: 'penalty', date: formatDate(today) }
+            ];
+
+            specialAdjustments = [];
+
+            saveToLocalStorage();
+            updateDashboard();
+            updateTasksPage();
+            updateMembersPage();
+            updateAutoAssignPage();
+            updateReportsPage();
+
+            showNotification('数据已重置为默认值！', 'success');
         }
 
         // 格式化日期
@@ -1658,53 +1857,67 @@
             const chartContainer = document.getElementById('trend-chart');
             const days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 
-            // 模拟数据
             const completedData = [3, 5, 4, 6, 3, 8, 5];
             const assignedData = [5, 6, 5, 7, 5, 10, 7];
-            const maxValue = Math.max(...assignedData, ...completedData);
+            const maxValue = Math.max(...assignedData, ...completedData, 1);
+            const chartHeight = 180;
+            const chartWidth = 500;
+            const padding = 40;
 
-            const generateLine = (data, color, label) => {
-                const points = data.map((value, index) => {
-                    const x = (index / (data.length - 1)) * 100;
-                    const y = 100 - (value / maxValue) * 80;
-                    return `${x},${y}`;
-                }).join(' ');
-
-                const dots = data.map((value, index) => {
-                    const x = (index / (data.length - 1)) * 100;
-                    const y = 100 - (value / maxValue) * 80;
-                    return `<circle cx="${x}%" cy="${y}%" r="5" fill="${color}"/>`;
-                }).join('');
+            const generateBar = (dayIndex, assignedValue, completedValue, dayName) => {
+                const x = padding + dayIndex * ((chartWidth - 2 * padding) / 7);
+                const barWidth = 25;
+                const assignedHeight = (assignedValue / maxValue) * (chartHeight - 40);
+                const completedHeight = (completedValue / maxValue) * (chartHeight - 40);
 
                 return `
-                    <polyline points="${points}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    ${dots}
+                    <g transform="translate(${x}, 0)">
+                        <rect x="0" y="${chartHeight - assignedHeight - 20}" width="${barWidth}" height="${assignedHeight}" 
+                              fill="#667eea" opacity="0.7" rx="3"/>
+                        <text x="${barWidth/2}" y="${chartHeight - assignedHeight - 25}" text-anchor="middle" 
+                              fill="#667eea" font-size="10" font-weight="bold">${assignedValue}</text>
+                        
+                        <rect x="${barWidth + 8}" y="${chartHeight - completedHeight - 20}" width="${barWidth}" height="${completedHeight}" 
+                              fill="#28a745" opacity="0.7" rx="3"/>
+                        <text x="${barWidth + 8 + barWidth/2}" y="${chartHeight - completedHeight - 25}" text-anchor="middle" 
+                              fill="#28a745" font-size="10" font-weight="bold">${completedValue}</text>
+                        
+                        <text x="${barWidth + 4}" y="${chartHeight}" text-anchor="middle" 
+                              fill="#666" font-size="11">${dayName}</text>
+                    </g>
                 `;
             };
 
-            const xLabels = days.map((day, index) => {
-                const x = (index / (days.length - 1)) * 100;
-                return `<text x="${x}%" y="98%" text-anchor="middle" fill="#666" font-size="12">${day}</text>`;
-            }).join('');
+            let barsHtml = '';
+            for (let i = 0; i < 7; i++) {
+                barsHtml += generateBar(i, assignedData[i], completedData[i], days[i]);
+            }
+
+            const yTicks = [];
+            for (let i = 0; i <= maxValue; i += Math.ceil(maxValue / 5)) {
+                const y = chartHeight - 20 - (i / maxValue) * (chartHeight - 40);
+                yTicks.push(`<line x1="${padding - 5}" y1="${y}" x2="${chartWidth - padding + 5}" y2="${y}" stroke="#eee" stroke-width="1"/>`);
+                yTicks.push(`<text x="${padding - 10}" y="${y + 4}" text-anchor="end" fill="#999" font-size="10">${i}</text>`);
+            }
 
             chartContainer.innerHTML = `
                 <div style="height: 100%; position: relative;">
-                    <svg width="100%" height="250" viewBox="0 0 100 100" preserveAspectRatio="none">
-                        ${generateLine(assignedData, '#667eea', '分配任务')}
-                        ${generateLine(completedData, '#28a745', '完成任务')}
-                        ${xLabels}
+                    <svg width="100%" height="280" viewBox="0 0 ${chartWidth} 280" preserveAspectRatio="xMidYMid meet">
+                        ${yTicks.join('')}
+                        ${barsHtml}
+                        <line x1="${padding}" y1="20" x2="${padding}" y2="${chartHeight}" stroke="#ddd" stroke-width="1"/>
                     </svg>
-                    <div style="display: flex; justify-content: center; gap: 30px; margin-top: 10px;">
+                    <div style="display: flex; justify-content: center; gap: 30px; margin-top: 5px;">
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            <div style="width: 15px; height: 3px; background: #667eea;"></div>
+                            <div style="width: 15px; height: 15px; background: #667eea; opacity: 0.7; border-radius: 3px;"></div>
                             <span style="color: #666; font-size: 0.9rem;">分配任务</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            <div style="width: 15px; height: 3px; background: #28a745;"></div>
+                            <div style="width: 15px; height: 15px; background: #28a745; opacity: 0.7; border-radius: 3px;"></div>
                             <span style="color: #666; font-size: 0.9rem;">完成任务</span>
                         </div>
                     </div>
-                    <div style="text-align: center; margin-top: 10px; color: #666;">
+                    <div style="text-align: center; margin-top: 8px; color: #666; font-size: 0.95rem;">
                         📈 本周任务完成趋势图
                     </div>
                 </div>
@@ -1712,18 +1925,31 @@
         }
 
         let mediaStream = null;
+        let currentEditingMemberId = null;
 
         async function startCamera() {
-            try {
-                const video = document.getElementById('camera-video');
-                mediaStream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { facingMode: 'environment' } 
-                });
-                video.srcObject = mediaStream;
-                showNotification('相机已启动', 'success');
-            } catch (error) {
-                showNotification('无法访问摄像头: ' + error.message, 'error');
+            const video = document.getElementById('camera-video');
+            
+            const cameraConfigs = [
+                { video: { facingMode: 'environment' } },
+                { video: { facingMode: 'user' } },
+                { video: true },
+                { video: { width: 640, height: 480 } }
+            ];
+
+            for (let i = 0; i < cameraConfigs.length; i++) {
+                try {
+                    mediaStream = await navigator.mediaDevices.getUserMedia(cameraConfigs[i]);
+                    video.srcObject = mediaStream;
+                    showNotification('相机已启动', 'success');
+                    return;
+                } catch (error) {
+                    console.log('摄像头配置' + (i + 1) + '失败:', error.message);
+                    continue;
+                }
             }
+
+            showNotification('无法访问摄像头，请检查设备权限或使用"快速完成"功能', 'error');
         }
 
         function stopCamera() {
@@ -1793,13 +2019,36 @@
             document.getElementById('task-form').reset();
         }
 
-        function openMemberModal() {
-            document.getElementById('member-modal').classList.add('active');
+        function openMemberModal(memberId = null) {
+            currentEditingMemberId = memberId;
+            const modal = document.getElementById('member-modal');
+            const form = document.getElementById('member-form');
+            const header = modal.querySelector('.modal-header h3');
+
+            if (memberId) {
+                const member = familyMembers.find(m => m.id === memberId);
+                if (member) {
+                    header.textContent = '✏️ 编辑家庭成员';
+                    document.getElementById('member-name').value = member.name || '';
+                    document.getElementById('member-role').value = member.role || 'child';
+                    document.getElementById('member-age').value = member.age || '';
+                    document.getElementById('member-availability').value = member.availability || 10;
+                    document.getElementById('member-skills').value = member.skills ? member.skills.join(', ') : '';
+                    document.getElementById('member-preferences').value = member.preferences ? member.preferences.join(', ') : '';
+                    document.getElementById('member-avatar-icon').value = member.avatarIcon || '';
+                }
+            } else {
+                header.textContent = '➕ 添加家庭成员';
+                form.reset();
+            }
+
+            modal.classList.add('active');
         }
 
         function closeMemberModal() {
             document.getElementById('member-modal').classList.remove('active');
             document.getElementById('member-form').reset();
+            currentEditingMemberId = null;
         }
 
         function openCameraModal(taskId) {
@@ -1932,25 +2181,43 @@
         document.getElementById('member-form').addEventListener('submit', function(e) {
             e.preventDefault();
 
-            const newMember = {
-                id: familyMembers.length > 0 ? Math.max(...familyMembers.map(m => m.id)) + 1 : 1,
+            const memberData = {
                 name: document.getElementById('member-name').value,
                 role: document.getElementById('member-role').value,
                 age: document.getElementById('member-age').value ? parseInt(document.getElementById('member-age').value) : null,
                 availability: parseInt(document.getElementById('member-availability').value),
                 skills: document.getElementById('member-skills').value ? document.getElementById('member-skills').value.split(',').map(s => s.trim()) : [],
                 preferences: document.getElementById('member-preferences').value ? document.getElementById('member-preferences').value.split(',').map(s => s.trim()) : [],
-                avatarIcon: document.getElementById('member-avatar-icon').value || document.getElementById('member-name').value.charAt(0),
-                points: 0,
-                tasksCompleted: 0,
-                status: 'active'
+                avatarIcon: document.getElementById('member-avatar-icon').value || document.getElementById('member-name').value.charAt(0)
             };
 
-            familyMembers.push(newMember);
-            saveToLocalStorage();
-            closeMemberModal();
-            updateMembersPage();
-            showNotification('成员添加成功！', 'success');
+            if (currentEditingMemberId) {
+                const index = familyMembers.findIndex(m => m.id === currentEditingMemberId);
+                if (index > -1) {
+                    familyMembers[index] = {
+                        ...familyMembers[index],
+                        ...memberData
+                    };
+                    saveToLocalStorage();
+                    closeMemberModal();
+                    updateMembersPage();
+                    showNotification('成员信息更新成功！', 'success');
+                }
+            } else {
+                const newMember = {
+                    id: familyMembers.length > 0 ? Math.max(...familyMembers.map(m => m.id)) + 1 : 1,
+                    ...memberData,
+                    points: 0,
+                    tasksCompleted: 0,
+                    status: 'active'
+                };
+
+                familyMembers.push(newMember);
+                saveToLocalStorage();
+                closeMemberModal();
+                updateMembersPage();
+                showNotification('成员添加成功！', 'success');
+            }
         });
 
         function quickCompleteTask(taskId) {
@@ -2203,10 +2470,7 @@
         }
 
         function editMember(memberId) {
-            const member = familyMembers.find(m => m.id === memberId);
-            if (!member) return;
-
-            showNotification('编辑功能请直接修改数据，或使用控制台', 'warning');
+            openMemberModal(memberId);
         }
 
         function deleteMember(memberId) {
