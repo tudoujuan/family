@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家庭事务自动分工板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 12px 30px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-header h3 {
+            color: #333;
+            font-size: 1.3rem;
+        }
+
+        .badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .badge-green {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-yellow {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-red {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-blue {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .member-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .member-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .member-details {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .member-stats {
+            text-align: right;
+        }
+
+        .member-points {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .member-points-label {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        .task-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .task-column {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .task-column-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .task-column-header h4 {
+            color: #333;
+            font-size: 1.2rem;
+        }
+
+        .task-count {
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-height: 100px;
+        }
+
+        .task-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .task-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .task-card.high-priority {
+            border-left-color: #dc3545;
+        }
+
+        .task-card.medium-priority {
+            border-left-color: #ffc107;
+        }
+
+        .task-card.low-priority {
+            border-left-color: #28a745;
+        }
+
+        .task-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .task-assignee {
+            background: #e7f1ff;
+            padding: 3px 10px;
+            border-radius: 15px;
+            color: #004085;
+        }
+
+        .task-points {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .task-deadline {
+            color: #999;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .modal-header h3 {
+            color: #333;
+            font-size: 1.4rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .camera-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        #camera-video {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 10px;
+            border: 3px solid #667eea;
+        }
+
+        #camera-canvas {
+            display: none;
+        }
+
+        #captured-image {
+            max-width: 100%;
+            border-radius: 10px;
+            border: 3px solid #28a745;
+            margin-top: 15px;
+        }
+
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .chart-container h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 1.1rem;
+        }
+
+        .points-history {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .points-history h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .history-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .history-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .history-icon.green {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .history-icon.blue {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .history-icon.yellow {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        }
+
+        .history-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-task {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .history-meta {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .history-points {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .history-points.positive {
+            color: #28a745;
+        }
+
+        .history-points.negative {
+            color: #dc3545;
+        }
+
+        .auto-assign-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .auto-assign-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .special-notice {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .special-notice h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .special-notice p {
+            color: #856404;
+            font-size: 0.95rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .nav-tab {
+                width: 100%;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .task-board {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            z-index: 2000;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🏠 家庭事务自动分工板</h1>
+            <p>智能分配 · 动态调整 · 积分激励</p>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="dashboard">📊 家庭看板</button>
+            <button class="nav-tab" data-tab="tasks">📋 任务管理</button>
+            <button class="nav-tab" data-tab="members">👨‍👩‍👧‍👦 家庭成员</button>
+            <button class="nav-tab" data-tab="auto-assign">🤖 自动分配</button>
+            <button class="nav-tab" data-tab="reports">📈 贡献报表</button>
+        </nav>
+
+        <!-- 看板页面 -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-tasks">0</div>
+                    <div class="stat-label">本周任务总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completed-tasks">0</div>
+                    <div class="stat-label">已完成任务</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="pending-tasks">0</div>
+                    <div class="stat-label">待完成任务</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-points">0</div>
+                    <div class="stat-label">本周总积分</div>
+                </div>
+            </div>
+
+            <div class="dashboard">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>👨‍👩‍👧‍👦 家庭成员状态</h3>
+                        <span class="badge badge-green">活跃</span>
+                    </div>
+                    <div class="member-list" id="dashboard-members">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>⏰ 今日待办</h3>
+                        <span class="badge badge-yellow" id="today-count">0项</span>
+                    </div>
+                    <div class="task-list" id="today-tasks">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>✨ 最近完成</h3>
+                        <span class="badge badge-green">最新</span>
+                    </div>
+                    <div class="task-list" id="recent-completed">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 任务管理页面 -->
+        <div id="tasks" class="tab-content">
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="openTaskModal()">➕ 添加新任务</button>
+                <button class="btn btn-success" onclick="runAutoAssign()">🤖 智能分配</button>
+                <button class="btn btn-warning" onclick="exportTasks()">📥 导出任务</button>
+            </div>
+
+            <div class="task-board">
+                <div class="task-column">
+                    <div class="task-column-header">
+                        <h4>📋 待分配</h4>
+                        <span class="task-count" id="unassigned-count">0</span>
+                    </div>
+                    <div class="task-list" id="unassigned-tasks">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+
+                <div class="task-column">
+                    <div class="task-column-header">
+                        <h4>🔄 进行中</h4>
+                        <span class="task-count" id="in-progress-count">0</span>
+                    </div>
+                    <div class="task-list" id="in-progress-tasks">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+
+                <div class="task-column">
+                    <div class="task-column-header">
+                        <h4>✅ 已完成</h4>
+                        <span class="task-count" id="completed-count">0</span>
+                    </div>
+                    <div class="task-list" id="completed-tasks-list">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 家庭成员页面 -->
+        <div id="members" class="tab-content">
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="openMemberModal()">➕ 添加家庭成员</button>
+                <button class="btn btn-danger" onclick="resetToDefaultData()">🔄 重置为默认数据</button>
+            </div>
+
+            <div class="dashboard" id="members-list">
+                <!-- 动态加载 -->
+            </div>
+        </div>
+
+        <!-- 自动分配页面 -->
+        <div id="auto-assign" class="tab-content">
+            <div class="auto-assign-section">
+                <h3>🤖 智能家务分配系统</h3>
+                <p style="color: #666; margin-bottom: 20px;">系统将根据家庭成员的时间、能力、偏好自动分配家务，并支持特殊情况动态调整。</p>
+
+                <div class="special-notice">
+                    <h4>⚠️ 特殊情况说明</h4>
+                    <p>例如：小明本周考试，家务减半；妈妈加班，任务重新分配等。系统会自动识别并调整任务分配策略。</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="special-note">📝 特殊情况备注</label>
+                    <textarea id="special-note" placeholder="输入本周的特殊情况，如：小明本周考试，家务减半；妈妈需要加班..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="assign-member">👤 选择成员（特殊调整）</label>
+                        <select id="assign-member">
+                            <option value="">-- 选择家庭成员 --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="adjustment-type">⚙️ 调整类型</label>
+                        <select id="adjustment-type">
+                            <option value="reduce">减少任务（减半）</option>
+                            <option value="increase">增加任务</option>
+                            <option value="pause">暂停任务</option>
+                            <option value="custom">自定义</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="adjustment-reason">📋 调整原因</label>
+                        <input type="text" id="adjustment-reason" placeholder="例如：考试、加班、出差...">
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-warning" onclick="addSpecialAdjustment()">🔧 添加特殊调整</button>
+                    <button class="btn btn-primary" onclick="executeAutoAssign()">🚀 执行智能分配</button>
+                    <button class="btn btn-success" onclick="simulateWeek()">📅 模拟一周分配</button>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <h3>📋 当前特殊调整</h3>
+                        <span class="badge badge-yellow" id="adjustment-count">0项</span>
+                    </div>
+                    <div id="special-adjustments-list" class="history-list">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 贡献报表页面 -->
+        <div id="reports" class="tab-content">
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="generateWeeklyReport()">📊 生成周报表</button>
+                <button class="btn btn-success" onclick="generateMonthlyReport()">📈 生成月报表</button>
+                <button class="btn btn-warning" onclick="exportReport()">📥 导出报表</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="report-total-points">0</div>
+                    <div class="stat-label">总积分</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="report-total-tasks">0</div>
+                    <div class="stat-label">完成任务数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="report-top-member">-</div>
+                    <div class="stat-label">本周最佳</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="report-efficiency">0%</div>
+                    <div class="stat-label">完成率</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>📊 家庭成员贡献对比</h3>
+                <div class="chart-placeholder" id="contribution-chart">
+                    <!-- 图表将使用SVG动态生成 -->
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>📈 任务完成趋势</h3>
+                <div class="chart-placeholder" id="trend-chart">
+                    <!-- 图表将使用SVG动态生成 -->
+                </div>
+            </div>
+
+            <div class="points-history">
+                <h3>📋 积分变动记录</h3>
+                <div class="history-list" id="points-history">
+                    <!-- 动态加载 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加任务模态框 -->
+    <div id="task-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>➕ 添加新任务</h3>
+                <button class="modal-close" onclick="closeTaskModal()">&times;</button>
+            </div>
+            <form id="task-form">
+                <div class="form-group">
+                    <label for="task-name">📝 任务名称</label>
+                    <input type="text" id="task-name" placeholder="例如：打扫客厅" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-points">⭐ 积分</label>
+                        <input type="number" id="task-points" value="10" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-priority">⚠️ 优先级</label>
+                        <select id="task-priority">
+                            <option value="high">高</option>
+                            <option value="medium" selected>中</option>
+                            <option value="low">低</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-assignee">👤 分配给</label>
+                        <select id="task-assignee">
+                            <option value="">-- 自动分配 --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-deadline">📅 截止日期</label>
+                        <input type="date" id="task-deadline" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="task-category">🏷️ 任务类别</label>
+                    <select id="task-category">
+                        <option value="cleaning">清洁卫生</option>
+                        <option value="cooking">做饭</option>
+                        <option value="shopping">购物</option>
+                        <option value="laundry">洗衣</option>
+                        <option value="maintenance">维修保养</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="task-description">📋 任务描述</label>
+                    <textarea id="task-description" placeholder="详细描述任务要求..."></textarea>
+                </div>
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">💾 保存任务</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">❌ 取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加成员模态框 -->
+    <div id="member-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>➕ 添加家庭成员</h3>
+                <button class="modal-close" onclick="closeMemberModal()">&times;</button>
+            </div>
+            <form id="member-form">
+                <div class="form-group">
+                    <label for="member-name">👤 姓名</label>
+                    <input type="text" id="member-name" placeholder="例如：小明" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="member-role">🏷️ 角色</label>
+                        <select id="member-role">
+                            <option value="child">孩子</option>
+                            <option value="parent">家长</option>
+                            <option value="grandparent">长辈</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="member-age">🎂 年龄</label>
+                        <input type="number" id="member-age" min="1" max="120">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="member-availability">⏰ 可用时间（小时/周）</label>
+                    <input type="number" id="member-availability" value="10" min="0" max="168">
+                </div>
+                <div class="form-group">
+                    <label for="member-skills">💪 擅长技能（用逗号分隔）</label>
+                    <input type="text" id="member-skills" placeholder="例如：做饭, 打扫, 维修">
+                </div>
+                <div class="form-group">
+                    <label for="member-preferences">❤️ 偏好任务（用逗号分隔）</label>
+                    <input type="text" id="member-preferences" placeholder="例如：做饭, 购物">
+                </div>
+                <div class="form-group">
+                    <label for="member-avatar-icon">🎨 头像字母</label>
+                    <input type="text" id="member-avatar-icon" maxlength="2" placeholder="例如：明">
+                </div>
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">💾 保存成员</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeMemberModal()">❌ 取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 拍照确认模态框 -->
+    <div id="camera-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📷 拍照确认</h3>
+                <button class="modal-close" onclick="closeCameraModal()">&times;</button>
+            </div>
+            <div class="camera-container">
+                <video id="camera-video" autoplay playsinline></video>
+                <canvas id="camera-canvas"></canvas>
+                <img id="captured-image" style="display: none;">
+                <div class="camera-controls">
+                    <button class="btn btn-primary" onclick="startCamera()">📹 启动相机</button>
+                    <button class="btn btn-success" onclick="takePhoto()">📸 拍照</button>
+                    <button class="btn btn-warning" onclick="retakePhoto()">🔄 重拍</button>
+                    <button class="btn btn-danger" onclick="confirmPhoto()">✅ 确认完成</button>
+                </div>
+            </div>
+            <p style="text-align: center; color: #666; margin-top: 15px;">
+                请拍摄完成后的家务照片作为确认凭证
+            </p>
+        </div>
+    </div>
+
+    <!-- 任务详情模态框 -->
+    <div id="task-detail-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="detail-task-title">任务详情</h3>
+                <button class="modal-close" onclick="closeTaskDetailModal()">&times;</button>
+            </div>
+            <div id="task-detail-content">
+                <!-- 动态加载 -->
+            </div>
+            <div class="action-buttons" id="task-detail-actions">
+                <!-- 动态加载 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        let familyMembers = [];
+        let tasks = [];
+        let pointsHistory = [];
+        let specialAdjustments = [];
+        let currentTaskId = null;
+        let capturedImageData = null;
+
+        // 初始化数据
+        function initData() {
+            // 默认家庭成员
+            familyMembers = [
+                {
+                    id: 1,
+                    name: '爸爸',
+                    role: 'parent',
+                    age: 40,
+                    availability: 15,
+                    skills: ['维修', '购物', '重体力'],
+                    preferences: ['购物', '维修'],
+                    avatarIcon: '爸',
+                    points: 150,
+                    tasksCompleted: 12,
+                    status: 'active'
+                },
+                {
+                    id: 2,
+                    name: '妈妈',
+                    role: 'parent',
+                    age: 38,
+                    availability: 20,
+                    skills: ['做饭', '清洁', '洗衣'],
+                    preferences: ['做饭', '洗衣'],
+                    avatarIcon: '妈',
+                    points: 180,
+                    tasksCompleted: 15,
+                    status: 'active'
+                },
+                {
+                    id: 3,
+                    name: '小明',
+                    role: 'child',
+                    age: 15,
+                    availability: 8,
+                    skills: ['扫地', '倒垃圾', '整理'],
+                    preferences: ['倒垃圾'],
+                    avatarIcon: '明',
+                    points: 80,
+                    tasksCompleted: 8,
+                    status: 'active'
+                },
+                {
+                    id: 4,
+                    name: '小红',
+                    role: 'child',
+                    age: 12,
+                    availability: 6,
+                    skills: ['擦桌子', '洗碗', '整理房间'],
+                    preferences: ['洗碗'],
+                    avatarIcon: '红',
+                    points: 60,
+                    tasksCompleted: 6,
+                    status: 'active'
+                }
+            ];
+
+            // 默认任务
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const nextWeek = new Date(today);
+            nextWeek.setDate(nextWeek.getDate() + 7);
+
+            tasks = [
+                {
+                    id: 1,
+                    name: '打扫客厅',
+                    points: 15,
+                    priority: 'high',
+                    category: 'cleaning',
+                    assignee: 2,
+                    status: 'in-progress',
+                    deadline: formatDate(tomorrow),
+                    description: '包括扫地、拖地、擦桌子、整理沙发',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 2,
+                    name: '做晚饭',
+                    points: 20,
+                    priority: 'high',
+                    category: 'cooking',
+                    assignee: 2,
+                    status: 'in-progress',
+                    deadline: formatDate(today),
+                    description: '准备三菜一汤',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 3,
+                    name: '倒垃圾',
+                    points: 5,
+                    priority: 'medium',
+                    category: 'cleaning',
+                    assignee: 3,
+                    status: 'in-progress',
+                    deadline: formatDate(today),
+                    description: '将厨房和客厅的垃圾倒掉',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 4,
+                    name: '洗碗',
+                    points: 8,
+                    priority: 'medium',
+                    category: 'cleaning',
+                    assignee: 4,
+                    status: 'unassigned',
+                    deadline: formatDate(tomorrow),
+                    description: '晚饭后洗碗并擦干',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 5,
+                    name: '买菜',
+                    points: 12,
+                    priority: 'high',
+                    category: 'shopping',
+                    assignee: 1,
+                    status: 'completed',
+                    deadline: formatDate(today),
+                    description: '购买本周所需蔬菜和肉类',
+                    createdAt: formatDate(today),
+                    completedAt: formatDate(today),
+                    photoEvidence: '已拍照确认'
+                },
+                {
+                    id: 6,
+                    name: '洗衣服',
+                    points: 10,
+                    priority: 'medium',
+                    category: 'laundry',
+                    assignee: 2,
+                    status: 'completed',
+                    deadline: formatDate(today),
+                    description: '清洗全家人的衣服并晾晒',
+                    createdAt: formatDate(today),
+                    completedAt: formatDate(today),
+                    photoEvidence: '已拍照确认'
+                },
+                {
+                    id: 7,
+                    name: '整理房间',
+                    points: 8,
+                    priority: 'low',
+                    category: 'cleaning',
+                    assignee: null,
+                    status: 'unassigned',
+                    deadline: formatDate(nextWeek),
+                    description: '整理各自的卧室',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 8,
+                    name: '修理水龙头',
+                    points: 15,
+                    priority: 'high',
+                    category: 'maintenance',
+                    assignee: 1,
+                    status: 'unassigned',
+                    deadline: formatDate(nextWeek),
+                    description: '厨房水龙头漏水需要修理',
+                    createdAt: formatDate(today)
+                }
+            ];
+
+            // 默认积分历史
+            pointsHistory = [
+                { id: 1, memberId: 1, taskId: 5, taskName: '买菜', points: 12, type: 'earn', date: formatDate(today) },
+                { id: 2, memberId: 2, taskId: 6, taskName: '洗衣服', points: 10, type: 'earn', date: formatDate(today) },
+                { id: 3, memberId: 2, taskName: '额外奖励', points: 5, type: 'bonus', date: formatDate(today) },
+                { id: 4, memberId: 3, taskName: '未按时完成', points: -3, type: 'penalty', date: formatDate(today) }
+            ];
+
+            const defaultMembers = JSON.parse(JSON.stringify(familyMembers));
+            const defaultTasks = JSON.parse(JSON.stringify(tasks));
+            const defaultHistory = JSON.parse(JSON.stringify(pointsHistory));
+
+            const savedMembers = localStorage.getItem('familyMembers');
+            const savedTasks = localStorage.getItem('tasks');
+
+            if (savedMembers && savedTasks) {
+                loadFromLocalStorage();
+            } else {
+                saveToLocalStorage();
+            }
+        }
+
+        function resetToDefaultData() {
+            if (!confirm('确定要重置所有数据为默认值吗？当前所有数据将被清除！')) {
+                return;
+            }
+
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const nextWeek = new Date(today);
+            nextWeek.setDate(nextWeek.getDate() + 7);
+
+            familyMembers = [
+                {
+                    id: 1,
+                    name: '爸爸',
+                    role: 'parent',
+                    age: 40,
+                    availability: 15,
+                    skills: ['维修', '购物', '重体力'],
+                    preferences: ['购物', '维修'],
+                    avatarIcon: '爸',
+                    points: 150,
+                    tasksCompleted: 12,
+                    status: 'active'
+                },
+                {
+                    id: 2,
+                    name: '妈妈',
+                    role: 'parent',
+                    age: 38,
+                    availability: 20,
+                    skills: ['做饭', '清洁', '洗衣'],
+                    preferences: ['做饭', '洗衣'],
+                    avatarIcon: '妈',
+                    points: 180,
+                    tasksCompleted: 15,
+                    status: 'active'
+                },
+                {
+                    id: 3,
+                    name: '小明',
+                    role: 'child',
+                    age: 15,
+                    availability: 8,
+                    skills: ['扫地', '倒垃圾', '整理'],
+                    preferences: ['倒垃圾'],
+                    avatarIcon: '明',
+                    points: 80,
+                    tasksCompleted: 8,
+                    status: 'active'
+                },
+                {
+                    id: 4,
+                    name: '小红',
+                    role: 'child',
+                    age: 12,
+                    availability: 6,
+                    skills: ['擦桌子', '洗碗', '整理房间'],
+                    preferences: ['洗碗'],
+                    avatarIcon: '红',
+                    points: 60,
+                    tasksCompleted: 6,
+                    status: 'active'
+                }
+            ];
+
+            tasks = [
+                {
+                    id: 1,
+                    name: '打扫客厅',
+                    points: 15,
+                    priority: 'high',
+                    category: 'cleaning',
+                    assignee: 2,
+                    status: 'in-progress',
+                    deadline: formatDate(tomorrow),
+                    description: '包括扫地、拖地、擦桌子、整理沙发',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 2,
+                    name: '做晚饭',
+                    points: 20,
+                    priority: 'high',
+                    category: 'cooking',
+                    assignee: 2,
+                    status: 'in-progress',
+                    deadline: formatDate(today),
+                    description: '准备三菜一汤',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 3,
+                    name: '倒垃圾',
+                    points: 5,
+                    priority: 'medium',
+                    category: 'cleaning',
+                    assignee: 3,
+                    status: 'in-progress',
+                    deadline: formatDate(today),
+                    description: '将厨房和客厅的垃圾倒掉',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 4,
+                    name: '洗碗',
+                    points: 8,
+                    priority: 'medium',
+                    category: 'cleaning',
+                    assignee: 4,
+                    status: 'unassigned',
+                    deadline: formatDate(tomorrow),
+                    description: '晚饭后洗碗并擦干',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 5,
+                    name: '买菜',
+                    points: 12,
+                    priority: 'high',
+                    category: 'shopping',
+                    assignee: 1,
+                    status: 'completed',
+                    deadline: formatDate(today),
+                    description: '购买本周所需蔬菜和肉类',
+                    createdAt: formatDate(today),
+                    completedAt: formatDate(today),
+                    photoEvidence: '已拍照确认'
+                },
+                {
+                    id: 6,
+                    name: '洗衣服',
+                    points: 10,
+                    priority: 'medium',
+                    category: 'laundry',
+                    assignee: 2,
+                    status: 'completed',
+                    deadline: formatDate(today),
+                    description: '清洗全家人的衣服并晾晒',
+                    createdAt: formatDate(today),
+                    completedAt: formatDate(today),
+                    photoEvidence: '已拍照确认'
+                },
+                {
+                    id: 7,
+                    name: '整理房间',
+                    points: 8,
+                    priority: 'low',
+                    category: 'cleaning',
+                    assignee: null,
+                    status: 'unassigned',
+                    deadline: formatDate(nextWeek),
+                    description: '整理各自的卧室',
+                    createdAt: formatDate(today)
+                },
+                {
+                    id: 8,
+                    name: '修理水龙头',
+                    points: 15,
+                    priority: 'high',
+                    category: 'maintenance',
+                    assignee: 1,
+                    status: 'unassigned',
+                    deadline: formatDate(nextWeek),
+                    description: '厨房水龙头漏水需要修理',
+                    createdAt: formatDate(today)
+                }
+            ];
+
+            pointsHistory = [
+                { id: 1, memberId: 1, taskId: 5, taskName: '买菜', points: 12, type: 'earn', date: formatDate(today) },
+                { id: 2, memberId: 2, taskId: 6, taskName: '洗衣服', points: 10, type: 'earn', date: formatDate(today) },
+                { id: 3, memberId: 2, taskName: '额外奖励', points: 5, type: 'bonus', date: formatDate(today) },
+                { id: 4, memberId: 3, taskName: '未按时完成', points: -3, type: 'penalty', date: formatDate(today) }
+            ];
+
+            specialAdjustments = [];
+
+            saveToLocalStorage();
+            updateDashboard();
+            updateTasksPage();
+            updateMembersPage();
+            updateAutoAssignPage();
+            updateReportsPage();
+
+            showNotification('数据已重置为默认值！', 'success');
+        }
+
+        // 格式化日期
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // 保存到本地存储
+        function saveToLocalStorage() {
+            localStorage.setItem('familyMembers', JSON.stringify(familyMembers));
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            localStorage.setItem('pointsHistory', JSON.stringify(pointsHistory));
+            localStorage.setItem('specialAdjustments', JSON.stringify(specialAdjustments));
+        }
+
+        // 从本地存储加载
+        function loadFromLocalStorage() {
+            const savedMembers = localStorage.getItem('familyMembers');
+            const savedTasks = localStorage.getItem('tasks');
+            const savedHistory = localStorage.getItem('pointsHistory');
+            const savedAdjustments = localStorage.getItem('specialAdjustments');
+
+            if (savedMembers) familyMembers = JSON.parse(savedMembers);
+            if (savedTasks) tasks = JSON.parse(savedTasks);
+            if (savedHistory) pointsHistory = JSON.parse(savedHistory);
+            if (savedAdjustments) specialAdjustments = JSON.parse(savedAdjustments);
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // 切换标签页
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+
+            // 根据标签页更新内容
+            if (tabId === 'dashboard') updateDashboard();
+            else if (tabId === 'tasks') updateTasksPage();
+            else if (tabId === 'members') updateMembersPage();
+            else if (tabId === 'auto-assign') updateAutoAssignPage();
+            else if (tabId === 'reports') updateReportsPage();
+        }
+
+        // 更新仪表盘
+        function updateDashboard() {
+            // 更新统计数据
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(t => t.status === 'completed').length;
+            const pendingTasks = tasks.filter(t => t.status !== 'completed').length;
+            const totalPoints = familyMembers.reduce((sum, m) => sum + m.points, 0);
+
+            document.getElementById('total-tasks').textContent = totalTasks;
+            document.getElementById('completed-tasks').textContent = completedTasks;
+            document.getElementById('pending-tasks').textContent = pendingTasks;
+            document.getElementById('total-points').textContent = totalPoints;
+
+            // 更新家庭成员列表
+            const membersHtml = familyMembers.map(member => `
+                <div class="member-item">
+                    <div class="member-avatar">${member.avatarIcon || member.name.charAt(0)}</div>
+                    <div class="member-info">
+                        <div class="member-name">${member.name}</div>
+                        <div class="member-details">
+                            可用时间: ${member.availability}小时/周 | 
+                            已完成: ${member.tasksCompleted}项
+                        </div>
+                    </div>
+                    <div class="member-stats">
+                        <div class="member-points">${member.points}</div>
+                        <div class="member-points-label">积分</div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('dashboard-members').innerHTML = membersHtml;
+
+            // 更新今日任务
+            const today = formatDate(new Date());
+            const todayTasks = tasks.filter(t => t.deadline === today && t.status !== 'completed');
+            document.getElementById('today-count').textContent = `${todayTasks.length}项`;
+
+            const todayTasksHtml = todayTasks.length > 0 ? todayTasks.map(task => {
+                const member = familyMembers.find(m => m.id === task.assignee);
+                return `
+                    <div class="task-card ${task.priority}-priority" onclick="openTaskDetail(${task.id})">
+                        <div class="task-title">${task.name}</div>
+                        <div class="task-meta">
+                            <span class="task-assignee">${member ? member.name : '待分配'}</span>
+                            <span class="task-points">+${task.points}分</span>
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<p style="color: #999; text-align: center; padding: 20px;">今日暂无待办任务</p>';
+            document.getElementById('today-tasks').innerHTML = todayTasksHtml;
+
+            // 更新最近完成的任务
+            const recentCompleted = tasks.filter(t => t.status === 'completed').slice(-3).reverse();
+            const recentHtml = recentCompleted.length > 0 ? recentCompleted.map(task => {
+                const member = familyMembers.find(m => m.id === task.assignee);
+                return `
+                    <div class="task-card" onclick="openTaskDetail(${task.id})">
+                        <div class="task-title">${task.name} ✅</div>
+                        <div class="task-meta">
+                            <span class="task-assignee">${member ? member.name : '未知'}</span>
+                            <span class="task-deadline">完成于 ${task.completedAt}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<p style="color: #999; text-align: center; padding: 20px;">暂无完成记录</p>';
+            document.getElementById('recent-completed').innerHTML = recentHtml;
+        }
+
+        // 更新任务页面
+        function updateTasksPage() {
+            // 更新成员下拉框
+            const assigneeSelect = document.getElementById('task-assignee');
+            assigneeSelect.innerHTML = '<option value="">-- 自动分配 --</option>' +
+                familyMembers.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+
+            // 更新各列任务
+            const unassignedTasks = tasks.filter(t => t.status === 'unassigned' || !t.assignee);
+            const inProgressTasks = tasks.filter(t => t.status === 'in-progress');
+            const completedTasks = tasks.filter(t => t.status === 'completed');
+
+            document.getElementById('unassigned-count').textContent = unassignedTasks.length;
+            document.getElementById('in-progress-count').textContent = inProgressTasks.length;
+            document.getElementById('completed-count').textContent = completedTasks.length;
+
+            const renderTaskCard = (task) => {
+                const member = familyMembers.find(m => m.id === task.assignee);
+                return `
+                    <div class="task-card ${task.priority}-priority" onclick="openTaskDetail(${task.id})">
+                        <div class="task-title">${task.name}</div>
+                        <div class="task-meta">
+                            <span class="task-assignee">${member ? member.name : '待分配'}</span>
+                            <span class="task-points">+${task.points}分</span>
+                        </div>
+                        <div class="task-meta" style="margin-top: 5px;">
+                            <span class="task-deadline">截止: ${task.deadline}</span>
+                        </div>
+                    </div>
+                `;
+            };
+
+            document.getElementById('unassigned-tasks').innerHTML = unassignedTasks.length > 0 ?
+                unassignedTasks.map(renderTaskCard).join('') :
+                '<p style="color: #999; text-align: center; padding: 20px;">暂无待分配任务</p>';
+
+            document.getElementById('in-progress-tasks').innerHTML = inProgressTasks.length > 0 ?
+                inProgressTasks.map(renderTaskCard).join('') :
+                '<p style="color: #999; text-align: center; padding: 20px;">暂无进行中任务</p>';
+
+            document.getElementById('completed-tasks-list').innerHTML = completedTasks.length > 0 ?
+                completedTasks.map(renderTaskCard).join('') :
+                '<p style="color: #999; text-align: center; padding: 20px;">暂无已完成任务</p>';
+        }
+
+        // 更新成员页面
+        function updateMembersPage() {
+            const membersHtml = familyMembers.map(member => `
+                <div class="card">
+                    <div class="card-header">
+                        <h3>👤 ${member.name}</h3>
+                        <span class="badge ${member.status === 'active' ? 'badge-green' : 'badge-yellow'}">
+                            ${member.status === 'active' ? '活跃' : '调整中'}
+                        </span>
+                    </div>
+                    <div class="member-item" style="margin-bottom: 20px;">
+                        <div class="member-avatar" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                            ${member.avatarIcon || member.name.charAt(0)}
+                        </div>
+                        <div class="member-info">
+                            <div class="member-name" style="font-size: 1.2rem;">${member.name}</div>
+                            <div class="member-details">
+                                角色: ${getRoleText(member.role)} | 年龄: ${member.age || '未设置'}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 1.8rem; font-weight: bold; color: #667eea;">${member.points}</div>
+                            <div style="color: #666; font-size: 0.9rem;">总积分</div>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 1.8rem; font-weight: bold; color: #28a745;">${member.tasksCompleted}</div>
+                            <div style="color: #666; font-size: 0.9rem;">完成任务</div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="font-weight: bold; color: #333; margin-bottom: 5px;">⏰ 可用时间:</div>
+                        <div style="color: #666;">${member.availability} 小时/周</div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="font-weight: bold; color: #333; margin-bottom: 5px;">💪 擅长技能:</div>
+                        <div style="color: #666;">${member.skills ? member.skills.join(', ') : '未设置'}</div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="font-weight: bold; color: #333; margin-bottom: 5px;">❤️ 偏好任务:</div>
+                        <div style="color: #666;">${member.preferences ? member.preferences.join(', ') : '未设置'}</div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-warning" onclick="editMember(${member.id})">✏️ 编辑</button>
+                        <button class="btn btn-danger" onclick="deleteMember(${member.id})">🗑️ 删除</button>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('members-list').innerHTML = membersHtml;
+        }
+
+        function getRoleText(role) {
+            const roles = { child: '孩子', parent: '家长', grandparent: '长辈' };
+            return roles[role] || role;
+        }
+
+        // 更新自动分配页面
+        function updateAutoAssignPage() {
+            // 更新成员下拉框
+            const memberSelect = document.getElementById('assign-member');
+            memberSelect.innerHTML = '<option value="">-- 选择家庭成员 --</option>' +
+                familyMembers.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+
+            // 更新特殊调整列表
+            document.getElementById('adjustment-count').textContent = `${specialAdjustments.length}项`;
+
+            const adjustmentsHtml = specialAdjustments.length > 0 ? specialAdjustments.map((adj, index) => {
+                const member = familyMembers.find(m => m.id === adj.memberId);
+                const typeText = {
+                    reduce: '任务减半',
+                    increase: '增加任务',
+                    pause: '暂停任务',
+                    custom: '自定义调整'
+                };
+                return `
+                    <div class="history-item">
+                        <div class="history-info">
+                            <div class="history-icon yellow">⚠️</div>
+                            <div class="history-details">
+                                <div class="history-task">${member ? member.name : '未知成员'}</div>
+                                <div class="history-meta">${typeText[adj.type] || adj.type} - ${adj.reason || '未说明原因'}</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-danger" style="padding: 5px 15px;" onclick="removeAdjustment(${index})">移除</button>
+                    </div>
+                `;
+            }).join('') : '<p style="color: #999; text-align: center; padding: 20px;">暂无特殊调整</p>';
+
+            document.getElementById('special-adjustments-list').innerHTML = adjustmentsHtml;
+        }
+
+        // 更新报表页面
+        function updateReportsPage() {
+            // 计算统计数据
+            const totalPoints = familyMembers.reduce((sum, m) => sum + m.points, 0);
+            const totalCompleted = tasks.filter(t => t.status === 'completed').length;
+            const topMember = familyMembers.reduce((top, m) => m.points > top.points ? m : top, familyMembers[0]);
+            const completionRate = tasks.length > 0 ? Math.round((totalCompleted / tasks.length) * 100) : 0;
+
+            document.getElementById('report-total-points').textContent = totalPoints;
+            document.getElementById('report-total-tasks').textContent = totalCompleted;
+            document.getElementById('report-top-member').textContent = topMember ? topMember.name : '-';
+            document.getElementById('report-efficiency').textContent = `${completionRate}%`;
+
+            // 生成贡献对比图表
+            generateContributionChart();
+            // 生成趋势图表
+            generateTrendChart();
+
+            // 显示积分历史
+            const historyHtml = pointsHistory.slice().reverse().map(record => {
+                const member = familyMembers.find(m => m.id === record.memberId);
+                const iconClass = record.type === 'earn' ? 'green' : record.type === 'bonus' ? 'blue' : 'yellow';
+                const pointsClass = record.points > 0 ? 'positive' : 'negative';
+                const pointsPrefix = record.points > 0 ? '+' : '';
+
+                return `
+                    <div class="history-item">
+                        <div class="history-info">
+                            <div class="history-icon ${iconClass}">${member ? member.name.charAt(0) : '?'}</div>
+                            <div class="history-details">
+                                <div class="history-task">${record.taskName || '积分调整'}</div>
+                                <div class="history-meta">${member ? member.name : '未知'} | ${record.date}</div>
+                            </div>
+                        </div>
+                        <div class="history-points ${pointsClass}">${pointsPrefix}${record.points}分</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('points-history').innerHTML = historyHtml ||
+                '<p style="color: #999; text-align: center; padding: 20px;">暂无积分记录</p>';
+        }
+
+        // 生成贡献对比图表
+        function generateContributionChart() {
+            const chartContainer = document.getElementById('contribution-chart');
+            if (familyMembers.length === 0) {
+                chartContainer.innerHTML = '<p style="color: #999;">暂无数据</p>';
+                return;
+            }
+
+            const maxPoints = Math.max(...familyMembers.map(m => m.points), 1);
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#00f2fe'];
+
+            const bars = familyMembers.map((member, index) => {
+                const height = (member.points / maxPoints) * 200;
+                const color = colors[index % colors.length];
+                return `
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div style="font-weight: bold; color: ${color}; margin-bottom: 5px;">${member.points}</div>
+                        <div style="width: 40px; background: linear-gradient(to top, ${color}, ${color}88); 
+                            height: ${height}px; border-radius: 5px 5px 0 0; margin-bottom: 10px;"></div>
+                        <div style="font-size: 0.9rem; color: #666;">${member.name}</div>
+                        <div style="font-size: 0.8rem; color: #999;">${member.tasksCompleted}项</div>
+                    </div>
+                `;
+            }).join('');
+
+            chartContainer.innerHTML = `
+                <div style="height: 100%; display: flex; flex-direction: column; justify-content: flex-end;">
+                    <div style="display: flex; align-items: flex-end; gap: 20px; height: 250px; padding: 0 20px;">
+                        ${bars}
+                    </div>
+                    <div style="text-align: center; margin-top: 20px; color: #666;">
+                        📊 家庭成员积分对比图（积分/完成任务数）
+                    </div>
+                </div>
+            `;
+        }
+
+        // 生成趋势图表
+        function generateTrendChart() {
+            const chartContainer = document.getElementById('trend-chart');
+            const days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+            const completedData = [3, 5, 4, 6, 3, 8, 5];
+            const assignedData = [5, 6, 5, 7, 5, 10, 7];
+            const maxValue = Math.max(...assignedData, ...completedData, 1);
+            const chartHeight = 180;
+            const chartWidth = 500;
+            const padding = 40;
+
+            const generateBar = (dayIndex, assignedValue, completedValue, dayName) => {
+                const x = padding + dayIndex * ((chartWidth - 2 * padding) / 7);
+                const barWidth = 25;
+                const assignedHeight = (assignedValue / maxValue) * (chartHeight - 40);
+                const completedHeight = (completedValue / maxValue) * (chartHeight - 40);
+
+                return `
+                    <g transform="translate(${x}, 0)">
+                        <rect x="0" y="${chartHeight - assignedHeight - 20}" width="${barWidth}" height="${assignedHeight}" 
+                              fill="#667eea" opacity="0.7" rx="3"/>
+                        <text x="${barWidth/2}" y="${chartHeight - assignedHeight - 25}" text-anchor="middle" 
+                              fill="#667eea" font-size="10" font-weight="bold">${assignedValue}</text>
+                        
+                        <rect x="${barWidth + 8}" y="${chartHeight - completedHeight - 20}" width="${barWidth}" height="${completedHeight}" 
+                              fill="#28a745" opacity="0.7" rx="3"/>
+                        <text x="${barWidth + 8 + barWidth/2}" y="${chartHeight - completedHeight - 25}" text-anchor="middle" 
+                              fill="#28a745" font-size="10" font-weight="bold">${completedValue}</text>
+                        
+                        <text x="${barWidth + 4}" y="${chartHeight}" text-anchor="middle" 
+                              fill="#666" font-size="11">${dayName}</text>
+                    </g>
+                `;
+            };
+
+            let barsHtml = '';
+            for (let i = 0; i < 7; i++) {
+                barsHtml += generateBar(i, assignedData[i], completedData[i], days[i]);
+            }
+
+            const yTicks = [];
+            for (let i = 0; i <= maxValue; i += Math.ceil(maxValue / 5)) {
+                const y = chartHeight - 20 - (i / maxValue) * (chartHeight - 40);
+                yTicks.push(`<line x1="${padding - 5}" y1="${y}" x2="${chartWidth - padding + 5}" y2="${y}" stroke="#eee" stroke-width="1"/>`);
+                yTicks.push(`<text x="${padding - 10}" y="${y + 4}" text-anchor="end" fill="#999" font-size="10">${i}</text>`);
+            }
+
+            chartContainer.innerHTML = `
+                <div style="height: 100%; position: relative;">
+                    <svg width="100%" height="280" viewBox="0 0 ${chartWidth} 280" preserveAspectRatio="xMidYMid meet">
+                        ${yTicks.join('')}
+                        ${barsHtml}
+                        <line x1="${padding}" y1="20" x2="${padding}" y2="${chartHeight}" stroke="#ddd" stroke-width="1"/>
+                    </svg>
+                    <div style="display: flex; justify-content: center; gap: 30px; margin-top: 5px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 15px; height: 15px; background: #667eea; opacity: 0.7; border-radius: 3px;"></div>
+                            <span style="color: #666; font-size: 0.9rem;">分配任务</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 15px; height: 15px; background: #28a745; opacity: 0.7; border-radius: 3px;"></div>
+                            <span style="color: #666; font-size: 0.9rem;">完成任务</span>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 8px; color: #666; font-size: 0.95rem;">
+                        📈 本周任务完成趋势图
+                    </div>
+                </div>
+            `;
+        }
+
+        let mediaStream = null;
+        let currentEditingMemberId = null;
+
+        async function startCamera() {
+            const video = document.getElementById('camera-video');
+            
+            const cameraConfigs = [
+                { video: { facingMode: 'environment' } },
+                { video: { facingMode: 'user' } },
+                { video: true },
+                { video: { width: 640, height: 480 } }
+            ];
+
+            for (let i = 0; i < cameraConfigs.length; i++) {
+                try {
+                    mediaStream = await navigator.mediaDevices.getUserMedia(cameraConfigs[i]);
+                    video.srcObject = mediaStream;
+                    showNotification('相机已启动', 'success');
+                    return;
+                } catch (error) {
+                    console.log('摄像头配置' + (i + 1) + '失败:', error.message);
+                    continue;
+                }
+            }
+
+            showNotification('无法访问摄像头，请检查设备权限或使用"快速完成"功能', 'error');
+        }
+
+        function stopCamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+        }
+
+        function takePhoto() {
+            const video = document.getElementById('camera-video');
+            const canvas = document.getElementById('camera-canvas');
+            const capturedImage = document.getElementById('captured-image');
+
+            if (!video.srcObject) {
+                showNotification('请先启动相机', 'warning');
+                return;
+            }
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+
+            capturedImageData = canvas.toDataURL('image/jpeg');
+            capturedImage.src = capturedImageData;
+            capturedImage.style.display = 'block';
+            video.style.display = 'none';
+
+            showNotification('拍照成功', 'success');
+        }
+
+        function retakePhoto() {
+            const video = document.getElementById('camera-video');
+            const capturedImage = document.getElementById('captured-image');
+
+            video.style.display = 'block';
+            capturedImage.style.display = 'none';
+            capturedImageData = null;
+
+            showNotification('可以重新拍照', 'warning');
+        }
+
+        function confirmPhoto() {
+            if (!capturedImageData) {
+                showNotification('请先拍照', 'warning');
+                return;
+            }
+
+            if (currentTaskId) {
+                completeTaskWithPhoto(currentTaskId, capturedImageData);
+            }
+
+            closeCameraModal();
+        }
+
+        function openTaskModal() {
+            document.getElementById('task-modal').classList.add('active');
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('task-deadline').value = formatDate(tomorrow);
+        }
+
+        function closeTaskModal() {
+            document.getElementById('task-modal').classList.remove('active');
+            document.getElementById('task-form').reset();
+        }
+
+        function openMemberModal(memberId = null) {
+            currentEditingMemberId = memberId;
+            const modal = document.getElementById('member-modal');
+            const form = document.getElementById('member-form');
+            const header = modal.querySelector('.modal-header h3');
+
+            if (memberId) {
+                const member = familyMembers.find(m => m.id === memberId);
+                if (member) {
+                    header.textContent = '✏️ 编辑家庭成员';
+                    document.getElementById('member-name').value = member.name || '';
+                    document.getElementById('member-role').value = member.role || 'child';
+                    document.getElementById('member-age').value = member.age || '';
+                    document.getElementById('member-availability').value = member.availability || 10;
+                    document.getElementById('member-skills').value = member.skills ? member.skills.join(', ') : '';
+                    document.getElementById('member-preferences').value = member.preferences ? member.preferences.join(', ') : '';
+                    document.getElementById('member-avatar-icon').value = member.avatarIcon || '';
+                }
+            } else {
+                header.textContent = '➕ 添加家庭成员';
+                form.reset();
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeMemberModal() {
+            document.getElementById('member-modal').classList.remove('active');
+            document.getElementById('member-form').reset();
+            currentEditingMemberId = null;
+        }
+
+        function openCameraModal(taskId) {
+            currentTaskId = taskId;
+            document.getElementById('camera-modal').classList.add('active');
+            capturedImageData = null;
+        }
+
+        function closeCameraModal() {
+            document.getElementById('camera-modal').classList.remove('active');
+            stopCamera();
+            currentTaskId = null;
+            const capturedImage = document.getElementById('captured-image');
+            const video = document.getElementById('camera-video');
+            if (capturedImage) capturedImage.style.display = 'none';
+            if (video) video.style.display = 'block';
+        }
+
+        function openTaskDetail(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            const member = familyMembers.find(m => m.id === task.assignee);
+            document.getElementById('detail-task-title').textContent = `📋 ${task.name}`;
+
+            const priorityText = { high: '高优先级', medium: '中优先级', low: '低优先级' };
+            const categoryText = {
+                cleaning: '清洁卫生',
+                cooking: '做饭',
+                shopping: '购物',
+                laundry: '洗衣',
+                maintenance: '维修保养',
+                other: '其他'
+            };
+            const statusText = {
+                unassigned: '待分配',
+                'in-progress': '进行中',
+                completed: '已完成'
+            };
+
+            const contentHtml = `
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #333;">状态:</strong> 
+                    <span class="badge badge-${task.status === 'completed' ? 'green' : task.status === 'in-progress' ? 'blue' : 'yellow'}">
+                        ${statusText[task.status]}
+                    </span>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #333;">优先级:</strong> 
+                    <span style="color: ${task.priority === 'high' ? '#dc3545' : task.priority === 'medium' ? '#ffc107' : '#28a745'};">
+                        ${priorityText[task.priority]}
+                    </span>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #333;">分配给:</strong> 
+                    <span>${member ? member.name : '待分配'}</span>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #333;">积分:</strong> 
+                    <span style="color: #667eea; font-weight: bold;">+${task.points}分</span>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #333;">类别:</strong> 
+                    <span>${categoryText[task.category] || task.category}</span>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #333;">截止日期:</strong> 
+                    <span>${task.deadline}</span>
+                </div>
+                ${task.description ? `
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #333;">描述:</strong> 
+                    <p style="color: #666; margin-top: 5px; white-space: pre-wrap;">${task.description}</p>
+                </div>
+                ` : ''}
+                ${task.completedAt ? `
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #333;">完成时间:</strong> 
+                    <span>${task.completedAt}</span>
+                </div>
+                ` : ''}
+                ${task.photoEvidence ? `
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #333;">拍照凭证:</strong> 
+                    <span class="badge badge-green">${task.photoEvidence}</span>
+                </div>
+                ` : ''}
+            `;
+
+            document.getElementById('task-detail-content').innerHTML = contentHtml;
+
+            let actionsHtml = '';
+            if (task.status !== 'completed') {
+                actionsHtml += `<button class="btn btn-success" onclick="openCameraModal(${task.id}); closeTaskDetailModal();">📷 拍照完成</button>`;
+                actionsHtml += `<button class="btn btn-primary" onclick="quickCompleteTask(${task.id})">✅ 快速完成</button>`;
+            }
+            actionsHtml += `<button class="btn btn-secondary" onclick="closeTaskDetailModal()">❌ 关闭</button>`;
+
+            document.getElementById('task-detail-actions').innerHTML = actionsHtml;
+            document.getElementById('task-detail-modal').classList.add('active');
+        }
+
+        function closeTaskDetailModal() {
+            document.getElementById('task-detail-modal').classList.remove('active');
+        }
+
+        document.getElementById('task-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const newTask = {
+                id: tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1,
+                name: document.getElementById('task-name').value,
+                points: parseInt(document.getElementById('task-points').value),
+                priority: document.getElementById('task-priority').value,
+                category: document.getElementById('task-category').value,
+                assignee: document.getElementById('task-assignee').value ? parseInt(document.getElementById('task-assignee').value) : null,
+                deadline: document.getElementById('task-deadline').value,
+                description: document.getElementById('task-description').value,
+                status: document.getElementById('task-assignee').value ? 'in-progress' : 'unassigned',
+                createdAt: formatDate(new Date())
+            };
+
+            tasks.push(newTask);
+            saveToLocalStorage();
+            closeTaskModal();
+            updateTasksPage();
+            showNotification('任务添加成功！', 'success');
+        });
+
+        document.getElementById('member-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const memberData = {
+                name: document.getElementById('member-name').value,
+                role: document.getElementById('member-role').value,
+                age: document.getElementById('member-age').value ? parseInt(document.getElementById('member-age').value) : null,
+                availability: parseInt(document.getElementById('member-availability').value),
+                skills: document.getElementById('member-skills').value ? document.getElementById('member-skills').value.split(',').map(s => s.trim()) : [],
+                preferences: document.getElementById('member-preferences').value ? document.getElementById('member-preferences').value.split(',').map(s => s.trim()) : [],
+                avatarIcon: document.getElementById('member-avatar-icon').value || document.getElementById('member-name').value.charAt(0)
+            };
+
+            if (currentEditingMemberId) {
+                const index = familyMembers.findIndex(m => m.id === currentEditingMemberId);
+                if (index > -1) {
+                    familyMembers[index] = {
+                        ...familyMembers[index],
+                        ...memberData
+                    };
+                    saveToLocalStorage();
+                    closeMemberModal();
+                    updateMembersPage();
+                    showNotification('成员信息更新成功！', 'success');
+                }
+            } else {
+                const newMember = {
+                    id: familyMembers.length > 0 ? Math.max(...familyMembers.map(m => m.id)) + 1 : 1,
+                    ...memberData,
+                    points: 0,
+                    tasksCompleted: 0,
+                    status: 'active'
+                };
+
+                familyMembers.push(newMember);
+                saveToLocalStorage();
+                closeMemberModal();
+                updateMembersPage();
+                showNotification('成员添加成功！', 'success');
+            }
+        });
+
+        function quickCompleteTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            task.status = 'completed';
+            task.completedAt = formatDate(new Date());
+
+            if (task.assignee) {
+                const member = familyMembers.find(m => m.id === task.assignee);
+                if (member) {
+                    member.points += task.points;
+                    member.tasksCompleted += 1;
+
+                    pointsHistory.push({
+                        id: pointsHistory.length + 1,
+                        memberId: member.id,
+                        taskId: task.id,
+                        taskName: task.name,
+                        points: task.points,
+                        type: 'earn',
+                        date: formatDate(new Date())
+                    });
+                }
+            }
+
+            saveToLocalStorage();
+            closeTaskDetailModal();
+            updateDashboard();
+            updateTasksPage();
+            showNotification(`任务"${task.name}"已完成，获得${task.points}积分！`, 'success');
+        }
+
+        function completeTaskWithPhoto(taskId, photoData) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            task.status = 'completed';
+            task.completedAt = formatDate(new Date());
+            task.photoEvidence = '已拍照确认';
+
+            if (task.assignee) {
+                const member = familyMembers.find(m => m.id === task.assignee);
+                if (member) {
+                    member.points += task.points;
+                    member.tasksCompleted += 1;
+
+                    pointsHistory.push({
+                        id: pointsHistory.length + 1,
+                        memberId: member.id,
+                        taskId: task.id,
+                        taskName: task.name,
+                        points: task.points,
+                        type: 'earn',
+                        date: formatDate(new Date())
+                    });
+                }
+            }
+
+            saveToLocalStorage();
+            updateDashboard();
+            updateTasksPage();
+            showNotification(`任务"${task.name}"已拍照确认完成，获得${task.points}积分！`, 'success');
+        }
+
+        function addSpecialAdjustment() {
+            const memberId = document.getElementById('assign-member').value;
+            const adjustmentType = document.getElementById('adjustment-type').value;
+            const reason = document.getElementById('adjustment-reason').value;
+
+            if (!memberId) {
+                showNotification('请选择家庭成员', 'warning');
+                return;
+            }
+
+            specialAdjustments.push({
+                memberId: parseInt(memberId),
+                type: adjustmentType,
+                reason: reason,
+                createdAt: formatDate(new Date())
+            });
+
+            saveToLocalStorage();
+            updateAutoAssignPage();
+            showNotification('特殊调整已添加', 'success');
+
+            document.getElementById('assign-member').value = '';
+            document.getElementById('adjustment-type').value = 'reduce';
+            document.getElementById('adjustment-reason').value = '';
+        }
+
+        function removeAdjustment(index) {
+            specialAdjustments.splice(index, 1);
+            saveToLocalStorage();
+            updateAutoAssignPage();
+            showNotification('调整已移除', 'success');
+        }
+
+        function executeAutoAssign() {
+            const unassignedTasks = tasks.filter(t => t.status === 'unassigned' || !t.assignee);
+
+            if (unassignedTasks.length === 0) {
+                showNotification('没有待分配的任务', 'warning');
+                return;
+            }
+
+            if (familyMembers.length === 0) {
+                showNotification('请先添加家庭成员', 'warning');
+                return;
+            }
+
+            let assignedCount = 0;
+
+            unassignedTasks.forEach(task => {
+                let bestMember = null;
+                let bestScore = -1;
+
+                familyMembers.forEach(member => {
+                    const adjustment = specialAdjustments.find(a => a.memberId === member.id);
+
+                    if (adjustment && adjustment.type === 'pause') {
+                        return;
+                    }
+
+                    let score = 0;
+
+                    if (member.preferences && task.category) {
+                        const categoryKeywords = {
+                            cleaning: ['清洁', '打扫', '整理'],
+                            cooking: ['做饭', '做菜'],
+                            shopping: ['购物', '买菜'],
+                            laundry: ['洗衣', '洗衣服'],
+                            maintenance: ['维修', '修理']
+                        };
+                        const keywords = categoryKeywords[task.category] || [];
+                        if (member.preferences.some(pref => 
+                            keywords.some(kw => pref.includes(kw) || kw.includes(pref))
+                        )) {
+                            score += 30;
+                        }
+                    }
+
+                    if (member.skills && task.category) {
+                        const categoryKeywords = {
+                            cleaning: ['清洁', '打扫', '整理'],
+                            cooking: ['做饭', '做菜'],
+                            shopping: ['购物', '买菜'],
+                            laundry: ['洗衣', '洗衣服'],
+                            maintenance: ['维修', '修理']
+                        };
+                        const keywords = categoryKeywords[task.category] || [];
+                        if (member.skills.some(skill => 
+                            keywords.some(kw => skill.includes(kw) || kw.includes(skill))
+                        )) {
+                            score += 20;
+                        }
+                    }
+
+                    score += (member.availability || 0) * 2;
+                    score -= member.points * 0.1;
+
+                    if (adjustment && adjustment.type === 'reduce') {
+                        score *= 0.5;
+                    }
+
+                    if (adjustment && adjustment.type === 'increase') {
+                        score *= 1.5;
+                    }
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMember = member;
+                    }
+                });
+
+                if (bestMember) {
+                    task.assignee = bestMember.id;
+                    task.status = 'in-progress';
+                    assignedCount++;
+                }
+            });
+
+            saveToLocalStorage();
+            updateTasksPage();
+            updateDashboard();
+
+            if (assignedCount > 0) {
+                showNotification(`已智能分配 ${assignedCount} 个任务！`, 'success');
+            } else {
+                showNotification('没有任务被分配', 'warning');
+            }
+        }
+
+        function runAutoAssign() {
+            executeAutoAssign();
+        }
+
+        function simulateWeek() {
+            showNotification('正在模拟一周分配...', 'success');
+
+            const taskTemplates = [
+                { name: '打扫客厅', category: 'cleaning', basePoints: 15 },
+                { name: '打扫卧室', category: 'cleaning', basePoints: 10 },
+                { name: '做午饭', category: 'cooking', basePoints: 18 },
+                { name: '做晚饭', category: 'cooking', basePoints: 20 },
+                { name: '买菜', category: 'shopping', basePoints: 12 },
+                { name: '洗衣服', category: 'laundry', basePoints: 10 },
+                { name: '倒垃圾', category: 'cleaning', basePoints: 5 },
+                { name: '洗碗', category: 'cleaning', basePoints: 8 }
+            ];
+
+            const today = new Date();
+            let newTasksCount = 0;
+
+            for (let i = 0; i < 7; i++) {
+                const taskDate = new Date(today);
+                taskDate.setDate(taskDate.getDate() + i);
+
+                const dailyTasks = Math.floor(Math.random() * 3) + 2;
+
+                for (let j = 0; j < dailyTasks; j++) {
+                    const template = taskTemplates[Math.floor(Math.random() * taskTemplates.length)];
+                    const priority = ['high', 'medium', 'low'][Math.floor(Math.random() * 3)];
+
+                    const newTask = {
+                        id: tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1,
+                        name: template.name,
+                        points: template.basePoints + Math.floor(Math.random() * 5),
+                        priority: priority,
+                        category: template.category,
+                        assignee: null,
+                        deadline: formatDate(taskDate),
+                        description: '',
+                        status: 'unassigned',
+                        createdAt: formatDate(today)
+                    };
+
+                    tasks.push(newTask);
+                    newTasksCount++;
+                }
+            }
+
+            saveToLocalStorage();
+            showNotification(`已生成 ${newTasksCount} 个模拟任务，现在执行智能分配...`, 'success');
+
+            setTimeout(() => {
+                executeAutoAssign();
+            }, 500);
+        }
+
+        function editMember(memberId) {
+            openMemberModal(memberId);
+        }
+
+        function deleteMember(memberId) {
+            if (!confirm('确定要删除这个家庭成员吗？相关任务不会被删除。')) {
+                return;
+            }
+
+            const index = familyMembers.findIndex(m => m.id === memberId);
+            if (index > -1) {
+                familyMembers.splice(index, 1);
+                saveToLocalStorage();
+                updateMembersPage();
+                showNotification('成员已删除', 'success');
+            }
+        }
+
+        function exportTasks() {
+            const dataStr = JSON.stringify(tasks, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `family-tasks-${formatDate(new Date())}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showNotification('任务已导出', 'success');
+        }
+
+        function exportReport() {
+            const reportData = {
+                generatedAt: new Date().toISOString(),
+                familyMembers: familyMembers.map(m => ({
+                    name: m.name,
+                    points: m.points,
+                    tasksCompleted: m.tasksCompleted,
+                    availability: m.availability
+                })),
+                tasksSummary: {
+                    total: tasks.length,
+                    completed: tasks.filter(t => t.status === 'completed').length,
+                    inProgress: tasks.filter(t => t.status === 'in-progress').length,
+                    unassigned: tasks.filter(t => t.status === 'unassigned').length
+                },
+                pointsHistory: pointsHistory.slice(-20)
+            };
+
+            const dataStr = JSON.stringify(reportData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `family-report-${formatDate(new Date())}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showNotification('报表已导出', 'success');
+        }
+
+        function generateWeeklyReport() {
+            showNotification('正在生成周报表...', 'success');
+            updateReportsPage();
+        }
+
+        function generateMonthlyReport() {
+            showNotification('正在生成月报表...', 'success');
+            updateReportsPage();
+        }
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                    if (this.id === 'camera-modal') {
+                        stopCamera();
+                    }
+                }
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initData();
+            updateDashboard();
+
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    switchTab(this.dataset.tab);
+                });
+            });
+
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const defaultDateInput = document.getElementById('task-deadline');
+            if (defaultDateInput) {
+                defaultDateInput.value = formatDate(tomorrow);
+            }
+        });
+    </script>
+</body>
+</html>
